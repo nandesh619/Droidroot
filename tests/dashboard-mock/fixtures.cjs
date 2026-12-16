@@ -692,7 +692,7 @@ function nextRun(s) {
 
 // ---- Root features (Root.kt) ----
 /** Same ids and order as RootFeatures.all. */
-const ROOT_FEATURE_IDS = ['keep-alive', 'ports', 'repeater-routing', 'disks', 'cpu', 'reboot', 'chroot'];
+const ROOT_FEATURE_IDS = ['keep-alive', 'ports', 'repeater-routing', 'disks', 'cpu', 'reboot', 'chroot', 'docker-diagnostics', 'selinux'];
 /**
  * Per-feature mock behaviour, filled in by each feature's block below: {settings(posted, current) -> next (throw
  * {code: 400, slug, message} to reject), status(p, feature) -> object, apply(p, feature) -> outcome (optional, default ok),
