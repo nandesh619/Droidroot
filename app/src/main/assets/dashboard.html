@@ -10999,6 +10999,7 @@ const rootCopy = {
     errNoRoot: 'Ligue os recursos root e conceda acesso root primeiro', errPeer: 'Recursos root só podem ser alterados no próprio celular',
     errTimeout: 'O comando não terminou a tempo', errUnsupported: 'Este celular não suporta isso: {detail}', errFailed: 'Falhou: {detail}',
     askOffTitle: 'Desligar os recursos root?', askOffText: 'Todos os recursos root são desfeitos e o Homedroid para de usar root.', askOffConfirm: 'Desligar', cancel: 'Cancelar', save: 'Salvar',
+    chrootRestartTitle: 'Alterar o modo de execução dos módulos?', chrootRestartText: 'Alternar entre proot e chroot nativo reinicia os processos dos módulos compatíveis. No chroot nativo, esses módulos executam como root real e têm amplo acesso ao tablet.', chrootRestartConfirm: 'Reiniciar módulos',
     f: {
       'keep-alive': {t: 'Manter módulos vivos', d: 'Impede que o limite de processos fantasmas e a otimização de bateria do Android encerrem os processos dos módulos.'},
       ports: {t: 'Portas padrão', d: 'Atende nas portas 80, 443 e 53 redirecionando-as para o servidor web e o DNS do Homedroid, que continuam rodando sem root.'},
@@ -11007,6 +11008,8 @@ const rootCopy = {
       cpu: {t: 'Perfil de energia da CPU', d: 'Escolhe como o processador equilibra velocidade, calor e consumo.'},
       reboot: {t: 'Reinício agendado', d: 'Reinicia o celular num horário definido para um servidor que roda há muito tempo recomeçar limpo.'},
       chroot: {t: 'Rodar módulos com chroot (experimental)', d: 'Roda os módulos num chroot real em vez do proot: mais rápido, mas os módulos passam a rodar como root no celular. Módulos que precisam de System V IPC continuam no proot.'},
+      'docker-diagnostics': {t: 'Verificação do kernel e do Docker', d: 'Verificações somente de leitura das opções do kernel, cgroups, OverlayFS, namespaces, ferramentas de rede e SELinux. Não instala nem inicia o Docker.'},
+      selinux: {t: 'Modo SELinux', d: 'Mostra o estado atual do SELinux e permite alternar com segurança entre Enforcing e Permissive. Desativar exige uma configuração de inicialização do kernel, não é uma opção em tempo de execução.'},
     },
   },
   ar: {
@@ -11024,6 +11027,7 @@ const rootCopy = {
     errNoRoot: 'شغّل ميزات الروت وامنح صلاحية الروت أولًا', errPeer: 'لا يمكن تغيير ميزات الروت إلا على هذا الهاتف نفسه',
     errTimeout: 'لم ينتهِ الأمر في الوقت المحدد', errUnsupported: 'هذا الهاتف لا يدعمها: {detail}', errFailed: 'فشلت: {detail}',
     askOffTitle: 'إيقاف ميزات الروت؟', askOffText: 'تُلغى كل ميزات الروت ويتوقف Homedroid عن استخدام الروت.', askOffConfirm: 'إيقاف', cancel: 'إلغاء', save: 'حفظ',
+    chrootRestartTitle: 'تغيير وضع تشغيل الوحدات؟', chrootRestartText: 'يؤدي التبديل بين proot وchroot الأصلي إلى إعادة تشغيل عمليات الوحدات المتوافقة. يعمل chroot الأصلي بصلاحية root كاملة مع وصول واسع إلى الجهاز اللوحي.', chrootRestartConfirm: 'إعادة تشغيل الوحدات',
     f: {
       'keep-alive': {t: 'إبقاء الوحدات تعمل', d: 'يمنع حدّ العمليات الشبحية في Android وتحسين البطارية من إنهاء عمليات الوحدات.'},
       ports: {t: 'المنافذ القياسية', d: 'يستجيب على المنافذ 80 و443 و53 بتحويلها إلى خادم الويب وDNS في Homedroid، اللذين يواصلان العمل دون روت.'},
@@ -11032,6 +11036,8 @@ const rootCopy = {
       cpu: {t: 'ملف طاقة المعالج', d: 'يختار كيف يوازن المعالج بين السرعة والحرارة واستهلاك الطاقة.'},
       reboot: {t: 'إعادة تشغيل مجدولة', d: 'يعيد تشغيل الهاتف في وقت محدد ليبدأ الخادم الذي يعمل طويلًا من جديد.'},
       chroot: {t: 'تشغيل الوحدات عبر chroot (تجريبي)', d: 'يشغّل الوحدات في chroot حقيقي بدل proot: أسرع، لكن الوحدات تعمل حينها بصلاحية الروت على الهاتف. تبقى الوحدات التي تحتاج System V IPC على proot.'},
+      'docker-diagnostics': {t: 'فحص نواة Docker وبيئة التشغيل', d: 'فحوصات للقراءة فقط لإعدادات النواة وcgroups وOverlayFS ومساحات الأسماء وأدوات الشبكة وSELinux. لا يثبّت Docker ولا يشغّله.'},
+      selinux: {t: 'وضع SELinux', d: 'يعرض حالة SELinux الحالية ويتيح التبديل الآمن بين Enforcing وPermissive. يتطلب التعطيل إعدادًا وقت إقلاع النواة، وليس تبديلًا أثناء التشغيل.'}
     },
   },
   ru: {
@@ -11049,6 +11055,7 @@ const rootCopy = {
     errNoRoot: 'Сначала включите функции root и предоставьте доступ root', errPeer: 'Функции root можно менять только на самом этом телефоне',
     errTimeout: 'Команда не завершилась вовремя', errUnsupported: 'Этот телефон не поддерживает это: {detail}', errFailed: 'Не удалось: {detail}',
     askOffTitle: 'Выключить функции root?', askOffText: 'Все функции root будут отменены, и Homedroid перестанет использовать root.', askOffConfirm: 'Выключить', cancel: 'Отмена', save: 'Сохранить',
+    chrootRestartTitle: 'Изменить режим запуска модулей?', chrootRestartText: 'Переключение между proot и нативным chroot перезапустит процессы совместимых модулей. В нативном chroot эти модули работают с полными правами root и широким доступом к планшету.', chrootRestartConfirm: 'Перезапустить модули',
     f: {
       'keep-alive': {t: 'Не давать модулям завершаться', d: 'Не позволяет ограничению фантомных процессов и оптимизации батареи Android завершать процессы модулей.'},
       ports: {t: 'Стандартные порты', d: 'Отвечает на портах 80, 443 и 53, перенаправляя их на веб-сервер и DNS Homedroid, которые продолжают работать без root.'},
@@ -11057,6 +11064,8 @@ const rootCopy = {
       cpu: {t: 'Профиль питания процессора', d: 'Определяет, как процессор балансирует скорость, нагрев и энергопотребление.'},
       reboot: {t: 'Перезагрузка по расписанию', d: 'Перезагружает телефон в заданное время, чтобы долго работающий сервер начинал заново.'},
       chroot: {t: 'Запуск модулей через chroot (экспериментально)', d: 'Запускает модули в настоящем chroot вместо proot: быстрее, но модули тогда работают от root на телефоне. Модули, которым нужен System V IPC, остаются на proot.'},
+      'docker-diagnostics': {t: 'Проверка ядра и среды Docker', d: 'Проверяет только для чтения параметры ядра, cgroups, OverlayFS, пространства имён, сетевые инструменты и SELinux. Docker не устанавливается и не запускается.'},
+      selinux: {t: 'Режим SELinux', d: 'Показывает текущее состояние SELinux и безопасно переключает Enforcing или Permissive. Отключение задаётся при загрузке ядра, а не переключателем во время работы.'}
     },
   },
 };
