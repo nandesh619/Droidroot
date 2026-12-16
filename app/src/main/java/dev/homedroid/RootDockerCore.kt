@@ -23,7 +23,7 @@ object RootDockerCore {
     ) {
         val kernelConfigReady get() = configAvailable && missingRequired.isEmpty()
         val runtimeReady get() = kernelConfigReady && overlayFs && cgroupV1 &&
-            listOf("cpu", "memory", "pids").all { it in cgroupControllers } &&
+            listOf("cpu", "cpuacct", "memory", "pids", "devices").all { it in cgroupControllers } &&
             namespaces.values.all { it } && bridge && veth && iptables
 
         fun json(): JSONObject = JSONObject()
@@ -44,7 +44,7 @@ object RootDockerCore {
     }
 
     val requiredFlags = listOf("CONFIG_NAMESPACES", "CONFIG_CGROUPS", "CONFIG_OVERLAY_FS")
-    val optionalFlags = listOf("CONFIG_UTS_NS", "CONFIG_NET_NS", "CONFIG_PID_NS", "CONFIG_IPC_NS", "CONFIG_USER_NS", "CONFIG_BRIDGE", "CONFIG_VETH")
+    val optionalFlags = listOf("CONFIG_UTS_NS", "CONFIG_NET_NS", "CONFIG_PID_NS", "CONFIG_IPC_NS", "CONFIG_USER_NS", "CONFIG_BRIDGE", "CONFIG_VETH", "CONFIG_CGROUP_DEVICE", "CONFIG_CGROUP_CPUACCT", "CONFIG_CGROUP_PIDS", "CONFIG_MEMCG")
 
     /** Output format is section markers followed by plain text; missing sections are treated as unavailable. */
     fun parse(output: String): Report {
@@ -80,7 +80,7 @@ object RootDockerCore {
             if (config == null) add("Kernel config is not exposed at /proc/config.gz; config flags are unknown.")
             if (!fs.contains("overlay", ignoreCase = true)) add("OverlayFS is not currently listed in /proc/filesystems.")
             if (!mounts.contains("cgroup") && !mounts.contains("cgroup2")) add("No cgroup filesystem is currently mounted.")
-            val missingControllers = listOf("cpu", "memory", "pids").filterNot { it in cgroups }
+            val missingControllers = listOf("cpu", "cpuacct", "memory", "pids", "devices").filterNot { it in cgroups }
             if (missingControllers.isNotEmpty()) add("Required cgroup controllers are not enabled: " + missingControllers.joinToString(", ") + ".")
             if (mounts.contains("cgroup2") && !mounts.contains("cgroup ")) add("Only cgroup v2 appears mounted; this Android setup needs a verified controller layout before Docker can be judged.")
             if (!tools.contains("iptables")) add("iptables was not found in PATH.")
@@ -106,7 +106,7 @@ object RootDockerCore {
 
     fun scanScript(): String = """
         echo '===CONFIG==='
-        zcat /proc/config.gz 2>/dev/null | grep -E '^CONFIG_(NAMESPACES|CGROUPS|OVERLAY_FS|UTS_NS|NET_NS|PID_NS|IPC_NS|USER_NS|BRIDGE|VETH)=' || true
+        zcat /proc/config.gz 2>/dev/null | grep -E '^CONFIG_(NAMESPACES|CGROUPS|OVERLAY_FS|UTS_NS|NET_NS|PID_NS|IPC_NS|USER_NS|BRIDGE|VETH|CGROUP_DEVICE|CGROUP_CPUACCT|CGROUP_PIDS|MEMCG)=' || true
         echo '===FILESYSTEMS==='
         cat /proc/filesystems 2>/dev/null || true
         echo '===CGROUP_MOUNTS==='
