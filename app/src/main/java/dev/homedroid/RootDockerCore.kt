@@ -54,8 +54,9 @@ object RootDockerCore {
             return (if (next < 0) output.substring(from) else output.substring(from, next)).trim()
         }
         val config = section("CONFIG")?.takeIf { it.isNotBlank() }
-        val enabled = config.orEmpty().lineSequence().map { it.trim().substringBefore('=') to it.trim().substringAfter('=', "") }
-            .filter { it.second == "y" || it.second == "m" }.map { it.first }.toSet()
+        val configValues = config.orEmpty().lineSequence().map { it.trim().substringBefore('=') to it.trim().substringAfter('=', "") }.toMap()
+        val enabled = configValues.filterValues { it == "y" || it == "m" }.keys
+        val builtIn = configValues.filterValues { it == "y" }.keys
         val allFlags = requiredFlags + optionalFlags
         val flags = allFlags.associateWith { it in enabled }
         val missing = if (config == null) requiredFlags else requiredFlags.filter { it !in enabled }
@@ -85,8 +86,8 @@ object RootDockerCore {
             mounts.contains("cgroup2"),
             cgroups,
             nsFlags,
-            flags["CONFIG_BRIDGE"] == true || netModules.contains("bridge=1"),
-            flags["CONFIG_VETH"] == true || netModules.contains("veth=1"),
+            "CONFIG_BRIDGE" in builtIn || netModules.contains("bridge=1"),
+            "CONFIG_VETH" in builtIn || netModules.contains("veth=1"),
             tools.contains("iptables"), tools.contains("ip6tables"),
             section("SELINUX")?.ifBlank { "Unknown" } ?: "Unknown",
             notes,
