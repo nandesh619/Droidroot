@@ -22,7 +22,7 @@ object RootDockerCore {
         val notes: List<String>,
     ) {
         val kernelConfigReady get() = configAvailable && missingRequired.isEmpty()
-        val runtimeReady get() = overlayFs && cgroupV1 && namespaces.values.all { it } && bridge && veth && iptables
+        val runtimeReady get() = overlayFs && cgroupV1 && listOf("cpu", "memory", "pids").all { it in cgroupControllers } && namespaces.values.all { it } && bridge && veth && iptables
         fun json(): JSONObject = JSONObject()
             .put("configAvailable", configAvailable)
             .put("flags", JSONObject().apply { flags.forEach { (k, v) -> put(k, v) } })
@@ -53,7 +53,7 @@ object RootDockerCore {
             val next = output.indexOf("\n===", from)
             return (if (next < 0) output.substring(from) else output.substring(from, next)).trim()
         }
-        val config = section("CONFIG")
+        val config = section("CONFIG")?.takeIf { it.isNotBlank() }
         val enabled = config.orEmpty().lineSequence().map { it.trim().substringBefore('=') to it.trim().substringAfter('=', "") }
             .filter { it.second == "y" || it.second == "m" }.map { it.first }.toSet()
         val allFlags = requiredFlags + optionalFlags
@@ -61,7 +61,7 @@ object RootDockerCore {
         val missing = if (config == null) requiredFlags else requiredFlags.filter { it !in enabled }
         val fs = section("FILESYSTEMS").orEmpty()
         val mounts = section("CGROUP_MOUNTS").orEmpty()
-        val cgroups = section("CGROUPS").orEmpty().lines().map { it.trim().substringBefore(' ') }.filter { it.isNotBlank() && it != "subsys_name" }
+        val cgroups = section("CGROUPS").orEmpty().lines().map { it.trim().split(Regex("\\s+")) }.filter { it.size >= 4 && it[0].isNotBlank() && !it[0].startsWith("#") && it[3] == "1" }.map { it[0] }
         val ns = section("NAMESPACES").orEmpty()
         val nsFlags = listOf("mnt", "pid", "net", "uts", "ipc").associateWith { ns.lines().any { line -> line.trim().startsWith("$it=") && line.substringAfter('=').trim() == "1" } }
         val tools = section("TOOLS").orEmpty().lines().map { it.trim() }.toSet()
@@ -69,6 +69,8 @@ object RootDockerCore {
             if (config == null) add("Kernel config is not exposed at /proc/config.gz; config flags are unknown.")
             if (!fs.contains("overlay", ignoreCase = true)) add("OverlayFS is not currently listed in /proc/filesystems.")
             if (!mounts.contains("cgroup") && !mounts.contains("cgroup2")) add("No cgroup filesystem is currently mounted.")
+            val missingControllers = listOf("cpu", "memory", "pids").filterNot { it in cgroups }
+            if (missingControllers.isNotEmpty()) add("Required cgroup controllers are not enabled: ${missingControllers.joinToString(", ")}.")
             if (mounts.contains("cgroup2") && !mounts.contains("cgroup ")) add("Only cgroup v2 appears mounted; this Android setup needs a verified controller layout before Docker can be judged.")
             if (!tools.contains("iptables")) add("iptables was not found in PATH.")
             if (!tools.contains("ip6tables")) add("ip6tables was not found in PATH.")
