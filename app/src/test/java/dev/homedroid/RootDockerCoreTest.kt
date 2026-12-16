@@ -23,8 +23,10 @@ class RootDockerCoreTest {
             ===CGROUPS===
             #subsys_name hierarchy num_cgroups enabled
             cpu 1 1 1
+            cpuacct 1 1 1
             memory 1 1 1
             pids 1 1 1
+            devices 1 1 1
             ===NAMESPACES===
             mnt=1
             pid=1
