@@ -65,6 +65,7 @@ object RootDockerCore {
         val ns = section("NAMESPACES").orEmpty()
         val nsFlags = listOf("mnt", "pid", "net", "uts", "ipc").associateWith { ns.lines().any { line -> line.trim().startsWith("$it=") && line.substringAfter('=').trim() == "1" } }
         val tools = section("TOOLS").orEmpty().lines().map { it.trim() }.toSet()
+        val netModules = section("NET_MODULES").orEmpty().lines().map { it.trim() }.toSet()
         val notes = buildList {
             if (config == null) add("Kernel config is not exposed at /proc/config.gz; config flags are unknown.")
             if (!fs.contains("overlay", ignoreCase = true)) add("OverlayFS is not currently listed in /proc/filesystems.")
@@ -84,8 +85,8 @@ object RootDockerCore {
             mounts.contains("cgroup2"),
             cgroups,
             nsFlags,
-            flags["CONFIG_BRIDGE"] == true || tools.contains("bridge"),
-            flags["CONFIG_VETH"] == true,
+            flags["CONFIG_BRIDGE"] == true || netModules.contains("bridge=1"),
+            flags["CONFIG_VETH"] == true || netModules.contains("veth=1"),
             tools.contains("iptables"), tools.contains("ip6tables"),
             section("SELINUX")?.ifBlank { "Unknown" } ?: "Unknown",
             notes,
@@ -104,7 +105,10 @@ object RootDockerCore {
         echo '===NAMESPACES==='
         for n in mnt pid net uts ipc; do [ -e /proc/self/ns/$n ] && echo "$n=1" || echo "$n=0"; done
         echo '===TOOLS==='
-        for b in iptables ip6tables ip bridge modprobe; do command -v "$b" >/dev/null 2>&1 && echo "$b"; done
+        for b in iptables ip6tables ip modprobe; do command -v "$b" >/dev/null 2>&1 && echo "$b"; done
+        echo '===NET_MODULES==='
+        [ -d /sys/module/bridge ] && echo bridge=1 || echo bridge=0
+        [ -d /sys/module/veth ] && echo veth=1 || echo veth=0
         echo '===SELINUX==='
         getenforce 2>/dev/null || cat /sys/fs/selinux/enforce 2>/dev/null || true
     """.trimIndent()
