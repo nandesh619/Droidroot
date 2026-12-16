@@ -10979,6 +10979,7 @@ const rootCopy = {
       cpu: {t: 'CPU power profile', d: 'Chooses how the processor trades speed for heat and power use.'},
       reboot: {t: 'Scheduled reboot', d: 'Restarts the phone at a set time so a long-running server starts fresh.'},
       chroot: {t: 'Run modules with chroot (experimental)', d: 'Runs modules in a real chroot instead of proot: faster, but modules then run as root on the phone. Modules that need System V IPC stay on proot.'},
+      'docker-diagnostics': {t: 'Docker kernel and runtime check', d: 'Read-only checks for kernel options, cgroups, OverlayFS, namespaces, networking tools and SELinux. Does not install or start Docker.'},
     },
   },
   'pt-BR': {
@@ -11524,6 +11525,50 @@ Object.assign(ACT, {
   async rtChrootRetry() { await rtPost('root/chroot/retry', {}, ROOT_UI.chroot.copy[rtLocale].retried); },
 });
 // ---- End root feature: chroot ----
+
+// ---- Root feature: Docker diagnostics ----
+// Read-only snapshot; no package installation, mount changes or daemon start.
+ROOT_UI['docker-diagnostics'] = {
+  copy: {
+    en: {
+      scan: 'Refresh checks', waiting: 'Enable this check to collect a root-only snapshot.',
+      config: 'Kernel config available', kernel: 'Required kernel options', overlay: 'OverlayFS currently available',
+      cgroup: 'Cgroup v1 mounted', controllers: 'Enabled cgroup controllers', namespaces: 'Namespaces',
+      network: 'Bridge / veth / iptables', selinux: 'SELinux mode', yes: 'Yes', no: 'No',
+      ready: 'Basic runtime prerequisites appear present', notReady: 'One or more runtime prerequisites are missing',
+      notes: 'Notes', never: 'Not scanned yet',
+    },
+  },
+  body(f, c) {
+    const s = f.status || {};
+    if (!s.scanned) return `<div class="hint">${esc(c.waiting || 'Enable this check to collect a root-only snapshot.')}</div>`;
+    const yes = v => v ? '<span class="badge running">Yes</span>' : '<span class="badge failed">No</span>';
+    const row = (label, value) => `<div class="row" style="justify-content:space-between;gap:12px"><span>${esc(label)}</span><span>${value}</span></div>`;
+    const flags = s.flags || {}, ns = s.namespaces || {};
+    const missing = (s.missingRequired || []).map(esc).join(', ') || '—';
+    const controllers = (s.cgroupControllers || []).map(esc).join(', ') || '—';
+    const notes = (s.notes || []).map(x => `<li>${esc(x)}</li>`).join('');
+    const details = [
+      row(c.config, yes(s.configAvailable)),
+      row(c.kernel, esc(missing)),
+      row(c.overlay, yes(s.overlayFs)),
+      row(c.cgroup, yes(s.cgroupV1)),
+      row(c.controllers, esc(controllers)),
+      row(c.namespaces, esc(Object.entries(ns).map(([k,v]) => k + ': ' + (v ? 'yes' : 'no')).join(' · '))),
+      row(c.network, esc([s.bridge ? 'bridge' : 'no bridge', s.veth ? 'veth' : 'no veth', s.iptables ? 'iptables' : 'no iptables'].join(' · '))),
+      row(c.selinux, esc(s.selinux || 'Unknown')),
+    ].join('');
+    return `<div class="stack" style="gap:8px">${notice(s.runtimeReady ? 'info' : 'warn', esc(s.runtimeReady ? c.ready : c.notReady))}
+      <div class="stack" style="gap:7px">${details}</div>
+      <div class="hint">${esc(c.notes)}: <ul style="margin:4px 0;padding-inline-start:18px">${notes}</ul></div>
+      <div class="row"><button class="btn sm" data-act="rtDockerScan">${esc(c.scan)}</button></div>
+    </div>`;
+  },
+};
+Object.assign(ACT, {
+  async rtDockerScan() { await rtPost('root/docker-diagnostics/scan', {}, ROOT_UI['docker-diagnostics'].copy.en.scan); },
+});
+// ---- End root feature: Docker diagnostics ----
 
 registerPage('root', renderRoot, 3000);
 // ---- End root --------------------------------------------------------------------------
