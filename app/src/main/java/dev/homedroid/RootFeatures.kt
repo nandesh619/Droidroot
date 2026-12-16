@@ -19,5 +19,8 @@ object RootFeatures {
         RootReboot,
 
         RootChroot,
+
+        // Read-only Docker prerequisites; does not install or start Docker.
+        RootDockerDiagnostics,
     )
 }
