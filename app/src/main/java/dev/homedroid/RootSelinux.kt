@@ -20,7 +20,7 @@ object RootSelinux : RootFeature {
     override fun revert(ctx: Context, shell: RootShell, settings: JSONObject): RootCore.Outcome = RootCore.Outcome.OK
 
     override fun status(ctx: Context, settings: JSONObject): JSONObject =
-        JSONObject().put("mode", mode.id).put("runtimeChangeSupported", mode != RootSelinuxCore.Mode.UNKNOWN)
+        JSONObject().put("mode", mode.id).put("runtimeChangeSupported", mode == RootSelinuxCore.Mode.ENFORCING || mode == RootSelinuxCore.Mode.PERMISSIVE)
 
     override fun action(ctx: Context, shell: RootShell, settings: JSONObject, action: String, body: JSONObject): RootCore.Outcome? {
         if (action != "mode") return null
