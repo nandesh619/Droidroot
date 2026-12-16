@@ -22,5 +22,7 @@ object RootFeatures {
 
         // Read-only Docker prerequisites; does not install or start Docker.
         RootDockerDiagnostics,
+
+        RootSelinux,
     )
 }
