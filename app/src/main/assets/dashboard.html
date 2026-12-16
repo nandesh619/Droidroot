@@ -11535,7 +11535,7 @@ ROOT_UI['selinux'] = {
   copy: {
     en: {
       current: 'Current mode', enforcing: 'Enforcing', permissive: 'Permissive', disabled: 'Disabled',
-      setEnforcing: 'Set Enforcing', setPermissive: 'Set Permissive',
+      setEnforcing: 'Set Enforcing', setPermissive: 'Set Permissive', setDisabled: 'Disabled (boot-time only)',
       disabledInfo: 'Disabled cannot be selected at runtime. It requires the boot-time kernel argument selinux=0 and a reboot; do not use it as a substitute for Permissive.',
       unknown: 'SELinux state could not be read.',
     },
@@ -11547,7 +11547,7 @@ ROOT_UI['selinux'] = {
       <div class="row" style="justify-content:space-between"><span>${esc(c.current)}</span><b>${esc(label)}</b></div>
       <div class="row" style="gap:8px;flex-wrap:wrap">
         <button class="btn sm" data-act="rtSelinuxMode" data-mode="enforcing">${esc(c.setEnforcing)}</button>
-        <button class="btn sm" data-act="rtSelinuxMode" data-mode="permissive">${esc(c.setPermissive)}</button>
+        <button class="btn sm" data-act="rtSelinuxMode" data-mode="permissive">${esc(c.setPermissive)}</button>\n        <button class="btn sm" type="button" disabled title="${esc(c.disabledInfo)}">${esc(c.setDisabled)}</button>
       </div>
       ${notice('warn', esc(c.disabledInfo))}
     </div>`;
