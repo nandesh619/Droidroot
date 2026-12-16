@@ -49,7 +49,7 @@ object RootDockerCore {
     /** Output format is section markers followed by plain text; missing sections are treated as unavailable. */
     fun parse(output: String): Report {
         fun section(name: String): String? {
-            val marker = "===\${name}===\n"
+            val marker = "===$name===\n"
             val start = output.indexOf(marker)
             if (start < 0) return null
             val from = start + marker.length
@@ -67,12 +67,12 @@ object RootDockerCore {
         val fs = section("FILESYSTEMS").orEmpty()
         val mounts = section("CGROUP_MOUNTS").orEmpty()
         val cgroups = section("CGROUPS").orEmpty().lines()
-            .map { it.trim().split(Regex("\\\\s+")) }
+            .map { it.trim().split(Regex("\\s+")) }
             .filter { it.size >= 4 && it[0].isNotBlank() && !it[0].startsWith("#") && it[3] == "1" }
             .map { it[0] }
         val ns = section("NAMESPACES").orEmpty()
         val nsFlags = listOf("mnt", "pid", "net", "uts", "ipc").associateWith { key ->
-            ns.lines().any { line -> line.trim().startsWith("$" + key + "=") && line.substringAfter('=').trim() == "1" }
+            ns.lines().any { line -> line.trim().startsWith(key + "=") && line.substringAfter('=').trim() == "1" }
         }
         val tools = section("TOOLS").orEmpty().lines().map { it.trim() }.toSet()
         val netModules = section("NET_MODULES").orEmpty().lines().map { it.trim() }.toSet()
@@ -81,7 +81,7 @@ object RootDockerCore {
             if (!fs.contains("overlay", ignoreCase = true)) add("OverlayFS is not currently listed in /proc/filesystems.")
             if (!mounts.contains("cgroup") && !mounts.contains("cgroup2")) add("No cgroup filesystem is currently mounted.")
             val missingControllers = listOf("cpu", "memory", "pids").filterNot { it in cgroups }
-            if (missingControllers.isNotEmpty()) add("Required cgroup controllers are not enabled: \${missingControllers.joinToString(", ")}.")
+            if (missingControllers.isNotEmpty()) add("Required cgroup controllers are not enabled: " + missingControllers.joinToString(", ") + ".")
             if (mounts.contains("cgroup2") && !mounts.contains("cgroup ")) add("Only cgroup v2 appears mounted; this Android setup needs a verified controller layout before Docker can be judged.")
             if (!tools.contains("iptables")) add("iptables was not found in PATH.")
             if (!tools.contains("ip6tables")) add("ip6tables was not found in PATH.")
@@ -114,9 +114,9 @@ object RootDockerCore {
         echo '===CGROUPS==='
         cat /proc/cgroups 2>/dev/null || true
         echo '===NAMESPACES==='
-        for n in mnt pid net uts ipc; do [ -e /proc/self/ns/\${'$'}n ] && echo "\${'$'}n=1" || echo "\${'$'}n=0"; done
+        for n in mnt pid net uts ipc; do [ -e /proc/self/ns/${'$'}n ] && echo "${'$'}n=1" || echo "${'$'}n=0"; done
         echo '===TOOLS==='
-        for b in iptables ip6tables ip modprobe; do command -v "\${'$'}b" >/dev/null 2>&1 && echo "\${'$'}b"; done
+        for b in iptables ip6tables ip modprobe; do command -v "${'$'}b" >/dev/null 2>&1 && echo "${'$'}b"; done
         echo '===NET_MODULES==='
         [ -d /sys/module/bridge ] && echo bridge=1 || echo bridge=0
         [ -d /sys/module/veth ] && echo veth=1 || echo veth=0
