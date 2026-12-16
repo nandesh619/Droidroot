@@ -10981,6 +10981,7 @@ const rootCopy = {
       reboot: {t: 'Scheduled reboot', d: 'Restarts the phone at a set time so a long-running server starts fresh.'},
       chroot: {t: 'Run modules with chroot (experimental)', d: 'Runs modules in a real chroot instead of proot: faster, but modules then run as root on the phone. Modules that need System V IPC stay on proot.'},
       'docker-diagnostics': {t: 'Docker kernel and runtime check', d: 'Read-only checks for kernel options, cgroups, OverlayFS, namespaces, networking tools and SELinux. Does not install or start Docker.'},
+      selinux: {t: 'SELinux mode', d: 'Shows the current SELinux state and safely switches Enforcing or Permissive. Disabled is a boot-time kernel setting, not a runtime toggle.'},
     },
   },
   'pt-BR': {
@@ -11528,6 +11529,38 @@ Object.assign(ACT, {
   async rtChrootRetry() { await rtPost('root/chroot/retry', {}, ROOT_UI.chroot.copy[rtLocale].retried); },
 });
 // ---- End root feature: chroot ----
+
+// ---- Root feature: SELinux ----
+ROOT_UI['selinux'] = {
+  copy: {
+    en: {
+      current: 'Current mode', enforcing: 'Enforcing', permissive: 'Permissive', disabled: 'Disabled',
+      setEnforcing: 'Set Enforcing', setPermissive: 'Set Permissive',
+      disabledInfo: 'Disabled cannot be selected at runtime. It requires the boot-time kernel argument selinux=0 and a reboot; do not use it as a substitute for Permissive.',
+      unknown: 'SELinux state could not be read.',
+    },
+  },
+  body(f, c) {
+    const mode = f.status?.mode || 'unknown';
+    const label = ({enforcing: c.enforcing, permissive: c.permissive, disabled: c.disabled})[mode] || c.unknown;
+    return `<div class="stack" style="gap:8px">
+      <div class="row" style="justify-content:space-between"><span>${esc(c.current)}</span><b>${esc(label)}</b></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <button class="btn sm" data-act="rtSelinuxMode" data-mode="enforcing">${esc(c.setEnforcing)}</button>
+        <button class="btn sm" data-act="rtSelinuxMode" data-mode="permissive">${esc(c.setPermissive)}</button>
+      </div>
+      ${notice('warn', esc(c.disabledInfo))}
+    </div>`;
+  },
+};
+Object.assign(ACT, {
+  async rtSelinuxMode(b) {
+    const mode = b.dataset.mode;
+    const done = mode === 'enforcing' ? ROOT_UI.selinux.copy.en.setEnforcing : ROOT_UI.selinux.copy.en.setPermissive;
+    await rtPost('root/selinux/mode', {mode}, done);
+  },
+});
+// ---- End root feature: SELinux ----
 
 // ---- Root feature: Docker diagnostics ----
 // Read-only snapshot; no package installation, mount changes or daemon start.
