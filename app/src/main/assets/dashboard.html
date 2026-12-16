@@ -11539,7 +11539,7 @@ Object.assign(ACT, {
 });
 // ---- End root feature: chroot ----
 
-// ---- Root feature: SELinux ----
+// ---- Root feature: selinux ----
 ROOT_UI['selinux'] = {
   copy: {
     en: {
@@ -11569,9 +11569,9 @@ Object.assign(ACT, {
     await rtPost('root/selinux/mode', {mode}, done);
   },
 });
-// ---- End root feature: SELinux ----
+// ---- End root feature: selinux ----
 
-// ---- Root feature: Docker diagnostics ----
+// ---- Root feature: docker-diagnostics ----
 // Read-only snapshot; no package installation, mount changes or daemon start.
 ROOT_UI['docker-diagnostics'] = {
   copy: {
@@ -11613,7 +11613,7 @@ ROOT_UI['docker-diagnostics'] = {
 Object.assign(ACT, {
   async rtDockerScan() { await rtPost('root/docker-diagnostics/scan', {}, ROOT_UI['docker-diagnostics'].copy.en.scan); },
 });
-// ---- End root feature: Docker diagnostics ----
+// ---- End root feature: docker-diagnostics ----
 
 registerPage('root', renderRoot, 3000);
 // ---- End root --------------------------------------------------------------------------
