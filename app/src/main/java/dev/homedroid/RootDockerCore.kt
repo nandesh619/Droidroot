@@ -104,9 +104,9 @@ object RootDockerCore {
         echo '===CGROUPS==='
         cat /proc/cgroups 2>/dev/null || true
         echo '===NAMESPACES==='
-        for n in mnt pid net uts ipc; do [ -e /proc/self/ns/${'
+        for n in mnt pid net uts ipc; do [ -e /proc/self/ns/${'$'}n ] && echo "${'$'}n=1" || echo "${'$'}n=0"; done
         echo '===TOOLS==='
-        for b in iptables ip6tables ip modprobe; do command -v "${'
+        for b in iptables ip6tables ip modprobe; do command -v "${'$'}b" >/dev/null 2>&1 && echo "${'$'}b"; done
         echo '===NET_MODULES==='
         [ -d /sys/module/bridge ] && echo bridge=1 || echo bridge=0
         [ -d /sys/module/veth ] && echo veth=1 || echo veth=0
