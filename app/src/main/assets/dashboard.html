@@ -10971,6 +10971,7 @@ const rootCopy = {
     errNoRoot: 'Turn on root features and grant root access first', errPeer: 'Root features can only be changed on this phone itself',
     errTimeout: 'The command did not finish in time', errUnsupported: 'This phone doesn’t support it: {detail}', errFailed: 'It failed: {detail}',
     askOffTitle: 'Turn off root features?', askOffText: 'Every root feature is undone and Homedroid stops using root.', askOffConfirm: 'Turn off', cancel: 'Cancel', save: 'Save',
+    chrootRestartTitle: 'Change module execution mode?', chrootRestartText: 'Changing between proot and native chroot restarts eligible module processes. Native chroot runs those modules as real root with broad access to the tablet.', chrootRestartConfirm: 'Restart modules',
     f: {
       'keep-alive': {t: 'Keep modules alive', d: 'Stops Android’s phantom process limit and battery optimization from killing module processes.'},
       ports: {t: 'Standard ports', d: 'Answers on ports 80, 443 and 53 by redirecting them to Homedroid’s web server and DNS, which keep running without root.'},
@@ -11131,7 +11132,9 @@ Object.assign(ACT, {
     setSwitch(b, on); await rtPost('root', {enabled: on}, on ? c.toastOn : c.toastOff);
   },
   async rtFeature(b) {
-    const on = !isOn(b), id = b.dataset.id; setSwitch(b, on);
+    const on = !isOn(b), id = b.dataset.id;
+    if (id === 'chroot' && !(await ask({title: rtCopy.chrootRestartTitle, text: rtCopy.chrootRestartText, confirm: rtCopy.chrootRestartConfirm, cancel: rtCopy.cancel, locale: rtLocale, danger: on}))) return;
+    setSwitch(b, on);
     await rtPost(`root/${id}`, {enabled: on}, on ? rtCopy.toastFeatureOn : rtCopy.toastFeatureOff);
   },
 });
